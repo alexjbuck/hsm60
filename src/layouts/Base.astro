@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { Font } from "astro:assets";
 import { motto } from "../data/home.json";
 const OFFICIAL = "https://www.airlant.usff.navy.mil/hsm60/";
 const { title = "HSM-60 Jaguars", description = "HSM-60 Jaguars, Navy Reserve MH-60R squadron at NAS Jacksonville." } = Astro.props;
@@ -13,9 +14,8 @@ const { title = "HSM-60 Jaguars", description = "HSM-60 Jaguars, Navy Reserve MH
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png" />
     <link rel="apple-touch-icon" href="/images/jaguar-192.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
+    <Font cssVariable="--display" preload />
+    <Font cssVariable="--body" preload />
   </head>
   <body>
     <header class="nav">

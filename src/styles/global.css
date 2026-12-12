@@ -1,7 +1,7 @@
 :root {
   --teal: #006778; --teal-bright: #00a0b0; --gold: #d7a22a; --gold-dark: #9f792c;
   --black: #101820; --ink: #0b1117; --text: #e8edf0; --muted: #9aa8b1;
-  --display: "Oswald", "Arial Narrow", sans-serif; --body: "Inter", system-ui, sans-serif;
+  /* --display and --body are set by <Font> in Base.astro (see astro.config.mjs). */
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
