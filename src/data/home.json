@@ -3,7 +3,7 @@
   "hero": {
     "eyebrow": "HSM-60 Jaguars · NAS Jacksonville, FL",
     "title": "Fly the MH-60R. Keep your civilian life.",
-    "subtitle": "The Navy Reserve's helicopter maritime strike squadron. Real missions, real deployments, on a reserve schedule.",
+    "subtitle": "The Navy Reserve's East Coast MH-60R squadron. Real missions and real deployments, on a reserve schedule.",
     "image": "/images/auf-counterdrug.jpg",
     "cta": "Talk to us"
   },
@@ -13,8 +13,8 @@
       "label": "Seahawk, the Navy's frontline maritime helicopter"
     },
     {
-      "value": "AUF",
-      "label": "Airborne Use of Force counter-narcotics mission"
+      "value": "Since 2001",
+      "label": "The only Reserve HSM squadron on the Atlantic Coast"
     },
     {
       "value": "JAX",
@@ -23,7 +23,7 @@
   ],
   "mission": {
     "title": "Stop the go-fast before it reaches shore.",
-    "body": "DRAFT COPY. Replace with approved language. Jaguars detachments deploy aboard Navy and Coast Guard ships in the Caribbean and Eastern Pacific, where MH-60R crews with Airborne Use of Force capability find, chase, and stop drug-smuggling vessels so boarding teams can take the cargo.",
+    "body": "Jaguars detachments go to sea aboard Navy ships, usually with two MH-60Rs, wherever the fleet needs a surge. In the Caribbean and Eastern Pacific that means Airborne Use of Force: our crews find, chase and stop drug-smuggling boats so the embarked Coast Guard law enforcement team can board them. In 2023 a Jaguars detachment aboard USS Farragut helped make four interdictions that took more than 2,300 kilograms of cocaine off the water. We also train and deploy for anti-submarine and anti-surface warfare. In 2022 a detachment spent 295 days deployed to Europe with a NATO maritime group.",
     "image": "/images/auf-contraband-transfer.jpg"
   },
   "why": {
@@ -31,15 +31,15 @@
     "points": [
       {
         "title": "Operational flying",
-        "body": "DRAFT. Not a training squadron. Crews deploy and fly the same mission set as the active fleet."
+        "body": "This is not a training squadron. Jaguars crews deploy on the same ships and fly the same missions as the active fleet. The squadron was named Naval Air Force Reserve Squadron of the Year in 2023."
       },
       {
         "title": "Reserve schedule",
-        "body": "DRAFT. Drill weekends and annual training built around your civilian career."
+        "body": "Aircrew drill in week-long blocks about every other month, plus about two weeks of annual training. You plan around your civilian career. If you want more, there are extra paid drills, and the squadron regularly has funded orders if you need full-time income for a while."
       },
       {
         "title": "Jacksonville",
-        "body": "DRAFT. Beaches, no state income tax, and a big Navy town."
+        "body": "Beaches, no state income tax, and one of the biggest Navy towns in the country."
       }
     ],
     "image": "/images/gunex-jacksonville.jpg"

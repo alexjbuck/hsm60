@@ -30,7 +30,7 @@ Here you met your AT requirement in both fiscal years, but the anniversary year 
 | Pay | One day's base pay **per drill**, so a drill day pays two days. Plus flight pay. | One day's pay per day, plus flight pay, BAH and BAS |
 | Points | 1 per drill | 1 per day |
 | How to schedule | EDM, in NSIPS | Admin builds a requirement, then you build orders in NROWS |
-| Travel | Usually on you. IDT-R may cover up to $750 if funding lasts. No per diem. | The Navy pays |
+| Travel | Usually on you. IDT-R may cover up to $750 of flights and limited rental car or taxi if funding lasts. No per diem. Lodging is separate, booked for you through NREL. | The Navy pays |
 | Can't make it? | Reschedule, or get an authorized absence in EDM. Max 24 absences in any 12 months. | You'll need a waiver |
 
 Your IDT orders *are* your orders to HSM-60. Admin prefers you finish AT early in the year. Don't forget your annual PRT and PHA.
@@ -52,17 +52,19 @@ You get 15 points just for being in the SELRES. Drills and AT add the rest, and 
 
 ## Want more work?
 
-![48 required drills plus up to 84 additional drills makes a maximum of 132 drills a year.](/images/selres-extra-drills.svg)
+![48 required drills plus up to 144 additional drills makes a maximum of 192 drills a year.](/images/selres-extra-drills.svg)
 
-That's up to 66 drill days a year. Request extra drills in EDM.
+That's four times the required minimum. Request extra drills in EDM.
 
 | Type | What | Limit |
 |---|---|---|
-| AFTP | Flying. You must be on the flight schedule. Doesn't count toward your 48. | 22 a year, 2 a day |
+| AFTP | Flying. You must be on the flight schedule. Doesn't count toward your 48. | 72 a year, 2 a day |
 | ATP | Additional training | 36 a year, 2 a day |
 | RMP | Admin work. Can be telework. | 36 a year, 1 a day |
 
-You can also pick up extra orders: **EAT** (extra AT, up to 29 days a year), **ADT** (training), **ADSW** (special work) and **ADOS** (operational support). Mobilization and recall orders don't go through NROWS.
+**Need full-time income?** The squadron regularly has money for ADT orders, and for mobilization in support of the squadron. Tell admin or your department head if you're between jobs or want a longer stretch of work.
+
+The order types: **EAT** (extra AT, up to 29 days a year), **ADT** (training), **ADSW** (special work) and **ADOS** (operational support). Mobilization and recall orders don't go through NROWS.
 
 ## Where do I do that?
 
@@ -87,4 +89,4 @@ You can also pick up extra orders: **EAT** (extra AT, up to 29 days a year), **A
 
 **Dates to know:** O-4 FITREPs are due in **October**. The SELRES O-5 board is usually in **early March**.
 
-*A few numbers here, including the AFTP and ATP limits, came from a hard-to-read whiteboard. Confirm them with admin.*
+*A few details here, including the per-day limits, came from a hard-to-read whiteboard. Confirm them with admin.*
