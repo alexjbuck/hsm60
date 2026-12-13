@@ -3,19 +3,31 @@ import Base from "../../layouts/Base.astro";
 import { STATUSES } from "../../lib/lead.js";
 ---
 <Base title="Leads | HSM-60">
-  <section class="page"><div class="wrap">
+  <section class="page"><div class="wrap wide">
     <h1>Leads</h1>
     <p><button class="btn" id="csv">Download CSV</button></p>
     <p class="privacy">Contains PII. Don't forward exports or store them on personal cloud drives; delete downloaded CSVs when done. Leads auto-delete after 36 months.</p>
     <div style="overflow-x:auto"><table id="leads"><thead><tr>
       <th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Background</th><th>Message</th><th>Status</th><th>Notes</th><th></th>
     </tr></thead><tbody></tbody></table></div>
+    <p id="empty" hidden>No leads yet.</p>
   </div></section>
-  <style>
-    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
-    th { font-family: var(--display); color: var(--gold); text-transform: uppercase; }
-    td select, td textarea { padding: .4em; min-width: 140px; }
+  {/* is:global because rows are built in JS; Astro's scoped styles never reach them. */}
+  <style is:global>
+    #leads { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    #leads th, #leads td { text-align: left; padding: .7rem .8rem; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
+    #leads th { font-family: var(--display); color: var(--gold); text-transform: uppercase; white-space: nowrap; border-bottom: 2px solid var(--teal); }
+    #leads td:nth-child(1), #leads td:nth-child(4) { white-space: nowrap; }
+    #leads td:nth-child(3) { min-width: 14rem; overflow-wrap: anywhere; }
+    #leads td:nth-child(2) { min-width: 8rem; }
+    #leads td:nth-child(6) { min-width: 16rem; white-space: pre-wrap; overflow-wrap: break-word; }
+    #leads select, #leads textarea { padding: .4em .5em; font-size: .9rem; }
+    #leads select { min-width: 8.5rem; }
+    #leads textarea { min-width: 14rem; min-height: 4.5em; resize: vertical; display: block; }
+    #leads button { font: 500 .8rem var(--display); text-transform: uppercase; letter-spacing: .08em; color: #ff9d8a; background: none; border: 1px solid rgba(255,157,138,.5); padding: .4em .8em; cursor: pointer; }
+    #leads button:hover { background: rgba(255,157,138,.15); }
+    #empty { color: var(--muted); }
+    .wrap.wide { width: min(1500px, 100% - 32px); }
   </style>
   <script define:vars={{ STATUSES }}>
     const tbody = document.querySelector("#leads tbody");
@@ -25,6 +37,7 @@ import { STATUSES } from "../../lib/lead.js";
     const cell = (text) => { const td = document.createElement("td"); td.textContent = text; return td; }; // textContent: lead data is untrusted
     fetch("/api/admin/leads").then((r) => r.json()).then((rows) => {
       leads = rows;
+      document.getElementById("empty").hidden = rows.length > 0;
       for (const l of rows) {
         const tr = document.createElement("tr");
         tr.append(...[l.created_at.slice(0, 10), l.name, l.email, l.phone, l.background, l.message].map(cell));
