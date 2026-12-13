@@ -5,8 +5,8 @@ export async function onRequestPost({ request, env }) {
   const result = parseLead(await request.formData());
   if (result.spam) return Response.redirect(new URL("/thanks", request.url), 303); // don't tip off bots
   if (result.error) return new Response(result.error + " Go back and try again.", { status: 400 });
-  const { name, email, phone, background, message } = result.lead;
-  await env.DB.prepare("INSERT INTO leads (name, email, phone, background, message) VALUES (?, ?, ?, ?, ?)")
-    .bind(name, email, phone, background, message).run();
+  const { name, email, phone, background, available, message } = result.lead;
+  await env.DB.prepare("INSERT INTO leads (name, email, phone, background, available, message) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(name, email, phone, background, available, message).run();
   return Response.redirect(new URL("/thanks", request.url), 303);
 }

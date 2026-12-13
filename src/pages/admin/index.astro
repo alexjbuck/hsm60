@@ -1,70 +1,293 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { STATUSES } from "../../lib/lead.js";
+import { BACKGROUNDS, STATUSES, STATUS_LABELS } from "../../lib/lead.js";
 ---
 <Base title="Leads | HSM-60">
-  <section class="page"><div class="wrap">
-    <h1>Leads</h1>
-    <p><button class="btn" id="csv">Download CSV</button></p>
-    <p class="privacy">Contains PII. Don't forward exports or store them on personal cloud drives; delete downloaded CSVs when done. Leads auto-delete after 36 months.</p>
-    <div style="overflow-x:auto"><table id="leads"><thead><tr>
-      <th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Background</th><th>Message</th><th>Status</th><th>Notes</th><th></th>
-    </tr></thead><tbody></tbody></table></div>
+  <section class="page admin"><div class="wrap">
+    <div class="admin-head">
+      <div>
+        <h1>Leads</h1>
+        <p class="privacy">Contains PII. Don't forward exports or store them on personal cloud drives; delete downloaded CSVs when done. Leads auto-delete after 36 months.</p>
+      </div>
+      <button class="ghost" id="csv">Download CSV</button>
+    </div>
+
+    <div class="table-card"><table id="leads">
+      <colgroup>
+        <col style="width:7.5rem" /><col style="width:12%" /><col style="width:15%" /><col style="width:8.5rem" />
+        <col style="width:11%" /><col style="width:7rem" /><col style="width:7rem" /><col /><col style="width:2.75rem" />
+      </colgroup>
+      <thead><tr></tr></thead>
+      <tbody></tbody>
+    </table></div>
     <p id="empty" hidden>No leads yet.</p>
+    <div class="pager" hidden>
+      <span id="range"></span>
+      <button class="ghost" id="prev">Previous</button>
+      <button class="ghost" id="next">Next</button>
+    </div>
   </div></section>
+
+  <dialog id="pane" aria-labelledby="pane-name">
+    <form id="pane-form" novalidate>
+      <header>
+        <div>
+          <h2 id="pane-name"></h2>
+          <p id="pane-meta"></p>
+        </div>
+        <button type="button" class="icon" id="pane-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+      </header>
+
+      <div class="pane-body">
+        <section>
+          <h3>Their message</h3>
+          <p class="message" id="pane-message"></p>
+        </section>
+
+        <section>
+          <h3>Follow-up</h3>
+          <label>Status
+            <select name="status">{STATUSES.map((s) => <option value={s}>{STATUS_LABELS[s]}</option>)}</select>
+          </label>
+          <label>Notes
+            <textarea name="notes" rows="5" maxlength="4000" placeholder="Calls, visits, next steps. Only recruiters see this."></textarea>
+          </label>
+        </section>
+
+        <section>
+          <h3>Details</h3>
+          <p class="help">Changing a value here corrects what we show. What they submitted is kept, and you can restore it.</p>
+          <label>Name <input name="name" maxlength="120" /><span class="orig" data-for="name"></span></label>
+          <label>Email <input name="email" type="email" maxlength="200" /><span class="orig" data-for="email"></span></label>
+          <label>Phone <input name="phone" type="tel" maxlength="40" /><span class="orig" data-for="phone"></span></label>
+          <label>Background
+            <select name="background"><option value="">Not given</option>{BACKGROUNDS.map((b) => <option>{b}</option>)}</select>
+            <span class="orig" data-for="background"></span>
+          </label>
+          <label>Could start
+            <input name="available" type="month" placeholder="YYYY-MM" /><span class="orig" data-for="available"></span>
+          </label>
+        </section>
+      </div>
+
+      <footer>
+        <button type="button" class="danger" id="pane-delete">Delete lead</button>
+        <span class="error" id="pane-error" role="alert"></span>
+        <button type="button" class="ghost" id="pane-cancel">Cancel</button>
+        <button type="submit" class="btn">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
   {/* is:global because rows are built in JS; Astro's scoped styles never reach them. */}
   <style is:global>
-    #leads { border-collapse: collapse; width: 100%; font-size: .9rem; }
-    #leads th, #leads td { text-align: left; padding: .7rem .6rem; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
-    #leads th { font-family: var(--display); color: var(--gold); text-transform: uppercase; white-space: nowrap; border-bottom: 2px solid var(--teal); }
-    #leads td:nth-child(1), #leads td:nth-child(4) { white-space: nowrap; }
-    #leads td:nth-child(3) { min-width: 10rem; overflow-wrap: anywhere; }
-    #leads td:nth-child(2) { min-width: 6rem; }
-    #leads td:nth-child(6) { min-width: 11rem; white-space: pre-wrap; overflow-wrap: break-word; }
-    #leads select, #leads textarea { padding: .4em .5em; font-size: .9rem; }
-    #leads select { min-width: 7.5rem; }
-    #leads textarea { min-width: 10rem; min-height: 4.5em; resize: vertical; display: block; }
-    #leads button { font: 500 .8rem var(--display); text-transform: uppercase; letter-spacing: .08em; color: #ff9d8a; background: none; border: 1px solid rgba(255,157,138,.5); padding: .4em .8em; cursor: pointer; }
-    #leads button:hover { background: rgba(255,157,138,.15); }
-    #empty { color: var(--muted); }
+    .admin [hidden] { display: none !important; }
+    .admin-head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.2rem; }
+    .admin-head h1 { margin-bottom: .3em; }
+    .admin .ghost, #pane .ghost { font: 500 .85rem var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--text); background: none; border: 1px solid rgba(255,255,255,.3); padding: .6em 1.1em; cursor: pointer; white-space: nowrap; }
+    .admin .ghost:hover:not(:disabled), #pane .ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .admin .ghost:disabled { opacity: .35; cursor: default; }
+
+    .table-card { border: 1px solid rgba(255,255,255,.12); background: var(--black); overflow-x: auto; }
+    #leads { border-collapse: collapse; width: 100%; min-width: 880px; table-layout: fixed; font-size: .88rem; }
+    #leads th, #leads td { text-align: left; padding: .7rem .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #leads thead { border-bottom: 2px solid var(--teal); }
+    #leads th button { all: unset; cursor: pointer; font: 500 .78rem var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+    #leads th button:hover, #leads th button:focus-visible, #leads th[aria-sort] button { color: var(--gold); }
+    #leads th[aria-sort="ascending"] button::after { content: " \2191"; }
+    #leads th[aria-sort="descending"] button::after { content: " \2193"; }
+    #leads tbody tr { border-top: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+    #leads tbody tr:hover, #leads tbody tr:focus-within { background: rgba(255,255,255,.05); }
+    #leads td a { color: var(--text); text-decoration-color: rgba(255,255,255,.3); }
+    #leads td a:hover { color: var(--gold); }
+    #leads .open { all: unset; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; cursor: pointer; font-weight: 500; }
+    #leads td:last-child { padding: .4rem .3rem; text-overflow: clip; }
+    #leads .open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    #leads .muted { color: var(--muted); }
+    #leads .edited::after { content: ""; display: inline-block; width: .4em; height: .4em; margin-left: .4em; border-radius: 50%; background: var(--gold); vertical-align: middle; }
+    .badge { display: inline-block; font: 500 .72rem var(--display); text-transform: uppercase; letter-spacing: .08em; padding: .25em .7em; border-radius: 2em; border: 1px solid currentColor; }
+    .badge.new { color: var(--gold); }
+    .badge.contacted { color: #6fd3de; }
+    .badge.in-process { color: #8fd694; }
+    .badge.not-a-fit { color: var(--muted); }
+    .admin .icon, #pane .icon { background: none; border: 0; padding: .3rem; color: var(--muted); cursor: pointer; display: inline-flex; }
+    .admin .icon:hover, #pane .icon:hover { color: #fff; }
+    .admin .icon.trash:hover { color: #ff8f7a; }
+    #empty { color: var(--muted); padding: 1rem 0; }
+    .pager { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; margin-top: 1rem; font-size: .85rem; color: var(--muted); }
+    .pager #range { margin-right: auto; }
+
+    #pane { margin: 0 0 0 auto; padding: 0; width: min(30rem, 100vw); height: 100dvh; max-height: none; border: 0; border-left: 1px solid rgba(255,255,255,.15); background: var(--ink); color: var(--text); }
+    #pane::backdrop { background: rgba(0,0,0,.6); }
+    #pane[open] { animation: pane-in .18s ease-out; }
+    @keyframes pane-in { from { transform: translateX(2rem); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { #pane[open] { animation: none; } }
+    #pane form { display: flex; flex-direction: column; height: 100%; }
+    #pane header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; padding: 1.4rem 1.5rem 1rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+    #pane h2 { font-size: 1.6rem; margin: 0 0 .2em; overflow-wrap: anywhere; }
+    #pane-meta { margin: 0; font-size: .82rem; color: var(--muted); }
+    .pane-body { flex: 1; overflow-y: auto; padding: 0 1.5rem 1.5rem; }
+    .pane-body section { padding: 1.4rem 0 0; display: grid; gap: .9rem; }
+    .pane-body h3 { font-size: .85rem; letter-spacing: .15em; color: var(--gold); margin: 0; }
+    .pane-body .help { margin: 0; font-size: .8rem; color: var(--muted); }
+    .pane-body .message { margin: 0; padding: .9rem 1rem; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-left: 3px solid var(--teal); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
+    .pane-body .message.none { color: var(--muted); border-left-color: rgba(255,255,255,.12); }
+    .pane-body label { display: grid; gap: .3rem; font: 500 .75rem var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+    .pane-body input, .pane-body select, .pane-body textarea { font: 400 .95rem var(--body); letter-spacing: 0; text-transform: none; padding: .6em .7em; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.22); border-radius: 3px; color-scheme: dark; }
+    .pane-body textarea { resize: vertical; min-height: 6em; }
+    .pane-body select { appearance: none; padding-right: 2.2em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239aa8b1' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .8em center; background-size: .7em; }
+    .pane-body .orig { font: 400 .78rem var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+    .pane-body .orig:empty { display: none; }
+    .pane-body .orig button { all: unset; cursor: pointer; color: var(--gold); text-decoration: underline; margin-left: .4em; }
+    #pane footer { display: flex; align-items: center; gap: .6rem; padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,.1); }
+    #pane footer .error { flex: 1; font-size: .82rem; color: #ff8f7a; }
+    #pane .danger { all: unset; cursor: pointer; font-size: .82rem; color: #ff8f7a; text-decoration: underline; }
+    #pane footer .btn { padding: .6em 1.6em; font-size: .9rem; }
   </style>
-  <script define:vars={{ STATUSES }}>
+
+  <script>
+    import { EDITABLE, STATUSES, STATUS_LABELS, cleanField, effective, formatMonth, formatPhone } from "../../lib/lead.js";
+
+    const PAGE_SIZE = 25;
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
     const tbody = document.querySelector("#leads tbody");
-    let leads = [];
-    const save = (l) => fetch("/api/admin/leads", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: l.id, status: l.status, notes: l.notes }) });
-    const cell = (text) => { const td = document.createElement("td"); td.textContent = text; return td; }; // textContent: lead data is untrusted
-    fetch("/api/admin/leads").then((r) => r.json()).then((rows) => {
-      leads = rows;
-      document.getElementById("empty").hidden = rows.length > 0;
-      for (const l of rows) {
-        const tr = document.createElement("tr");
-        tr.append(...[l.created_at.slice(0, 10), l.name, l.email, l.phone, l.background, l.message].map(cell));
-        const sel = document.createElement("select");
-        sel.append(...STATUSES.map((s) => new Option(s, s, false, s === l.status)));
-        sel.onchange = () => { l.status = sel.value; save(l); };
-        const notes = document.createElement("textarea");
-        notes.value = l.notes;
-        notes.onchange = () => { l.notes = notes.value; save(l); };
-        const a = document.createElement("td"); a.append(sel); const b = document.createElement("td"); b.append(notes);
-        const del = document.createElement("button");
-        del.textContent = "Delete";
-        del.onclick = async () => {
-          if (!confirm(`Permanently delete ${l.name}?`)) return;
-          const r = await fetch("/api/admin/leads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: l.id, delete: true }) });
-          if (r.ok) { tr.remove(); leads = leads.filter((x) => x !== l); }
-        };
-        const c = document.createElement("td"); c.append(del);
-        tr.append(a, b, c); tbody.append(tr);
+    const pane = $("pane"), form = $("pane-form");
+    const submitted = (l) => new Date(l.created_at.replace(" ", "T") + "Z"); // D1 stores UTC
+    const display = { phone: formatPhone, available: formatMonth };
+    const shown = (key, value) => (display[key] ?? String)(value ?? "");
+
+    // Each column: header label, sort key, and how to draw the cell. Lead data is untrusted, so text only.
+    const COLS = [
+      { key: "created_at", label: "Submitted", cell: (l) => submitted(l).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) },
+      { key: "name", label: "Name", cell: (l, e) => el("button", { type: "button", className: "open", textContent: e.name }) },
+      { key: "email", label: "Email", cell: (l, e) => el("a", { href: `mailto:${e.email}`, textContent: e.email }) },
+      { key: "phone", label: "Phone", cell: (l, e) => e.phone ? el("a", { href: `tel:${e.phone}`, textContent: formatPhone(e.phone) }) : "" },
+      { key: "background", label: "Background", cell: (l, e) => e.background },
+      { key: "available", label: "Could start", cell: (l, e) => formatMonth(e.available) },
+      { key: "status", label: "Status", sort: (l) => STATUSES.indexOf(l.status), cell: (l) => el("span", { className: `badge ${l.status}`, textContent: STATUS_LABELS[l.status] ?? l.status }) },
+      { key: "message", label: "Message", cell: (l) => el("span", { className: "muted", textContent: l.message.replace(/\s+/g, " ") }) },
+    ];
+    const TRASH = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    // shortcut: sorting and paging run in the browser over the full list, so a sort always re-pages every lead.
+    // Move both into the API query if the list grows past a few thousand rows.
+    let leads = [], sort = { key: "created_at", dir: -1 }, page = 0, current = null;
+
+    function render() {
+      const col = COLS.find((c) => c.key === sort.key);
+      const val = col.sort ?? ((l) => String(effective(l)[col.key] ?? "").toLowerCase());
+      const rows = [...leads].sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || b.id - a.id; });
+      const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      page = Math.min(page, pages - 1);
+      const start = page * PAGE_SIZE, slice = rows.slice(start, start + PAGE_SIZE);
+
+      document.querySelector("#leads thead tr").replaceChildren(
+        ...COLS.map((c) => {
+          const th = el("th", { scope: "col" }, el("button", { type: "button", textContent: c.label, onclick: () => sortBy(c.key) }));
+          if (c.key === sort.key) th.setAttribute("aria-sort", sort.dir > 0 ? "ascending" : "descending");
+          return th;
+        }),
+        el("th", {}, el("span", { className: "hp", textContent: "Delete" })));
+
+      tbody.replaceChildren(...slice.map((l) => {
+        const e = effective(l);
+        const tr = el("tr", { onclick: (ev) => { if (!ev.target.closest("a, .trash")) openPane(l); } });
+        for (const c of COLS) {
+          const td = el("td", {}, c.cell(l, e));
+          td.title = td.textContent; // full value on hover when a cell is cut off
+          if (c.key in (l.overrides ?? {})) (td.firstElementChild ?? td).classList.add("edited"); // gold dot: corrected by an admin
+          tr.append(td);
+        }
+        const del = el("button", { type: "button", className: "icon trash", innerHTML: TRASH, onclick: () => remove(l) });
+        del.setAttribute("aria-label", `Delete ${e.name}`);
+        tr.append(el("td", {}, del));
+        return tr;
+      }));
+
+      $("empty").hidden = leads.length > 0;
+      document.querySelector(".table-card").hidden = leads.length === 0;
+      document.querySelector(".pager").hidden = rows.length <= PAGE_SIZE;
+      $("range").textContent = `${start + 1}–${start + slice.length} of ${rows.length}`;
+      $("prev").disabled = page === 0;
+      $("next").disabled = page >= pages - 1;
+    }
+    function sortBy(key) {
+      sort = { key, dir: sort.key === key ? -sort.dir : 1 };
+      page = 0; // a new sort order starts again from the first page
+      render();
+    }
+    $("prev").onclick = () => { page--; render(); };
+    $("next").onclick = () => { page++; render(); };
+
+    const post = (body) => fetch("/api/admin/leads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+    async function remove(l) {
+      if (!confirm(`Permanently delete ${effective(l).name}? This cannot be undone.`)) return;
+      const r = await post({ id: l.id, delete: true });
+      if (!r.ok) return alert("Delete failed. Reload and try again.");
+      leads = leads.filter((x) => x !== l);
+      if (pane.open) pane.close();
+      render();
+    }
+
+    // The submitted value, cleaned the same way as input so an untouched field never counts as a change.
+    const original = (key) => cleanField(key, current[key]).value ?? current[key];
+    // Under each field, show what the person submitted whenever the field differs from it.
+    function showOriginal(key) {
+      const slot = form.querySelector(`.orig[data-for="${key}"]`);
+      const r = cleanField(key, form.elements[key].value);
+      if (r.error || r.value === original(key)) return slot.replaceChildren();
+      slot.replaceChildren(`Submitted: ${shown(key, current[key]) || "nothing"}`,
+        el("button", { type: "button", textContent: "Restore", onclick: () => { form.elements[key].value = current[key]; showOriginal(key); } }));
+    }
+
+    function openPane(l) {
+      current = l;
+      const e = effective(l);
+      $("pane-name").textContent = e.name;
+      $("pane-meta").textContent = `Submitted ${submitted(l).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}`;
+      $("pane-message").textContent = l.message || "No message.";
+      $("pane-message").classList.toggle("none", !l.message);
+      $("pane-error").textContent = "";
+      form.elements.status.value = l.status;
+      form.elements.notes.value = l.notes;
+      for (const key of EDITABLE) { form.elements[key].value = e[key] ?? ""; showOriginal(key); }
+      form.elements.phone.value = formatPhone(e.phone);
+      pane.showModal();
+      $("pane-close").focus();
+    }
+    for (const key of EDITABLE) form.elements[key].addEventListener("input", () => showOriginal(key));
+    $("pane-close").onclick = $("pane-cancel").onclick = () => pane.close();
+    $("pane-delete").onclick = () => remove(current);
+    pane.addEventListener("click", (ev) => { if (ev.target === pane) pane.close(); }); // click on the backdrop
+
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const overrides = {};
+      for (const key of EDITABLE) {
+        const r = cleanField(key, form.elements[key].value);
+        if (r.error) { $("pane-error").textContent = r.error; form.elements[key].focus(); return; }
+        if (r.value !== original(key)) overrides[key] = r.value; // same as submitted means no override
       }
+      const update = { status: form.elements.status.value, notes: form.elements.notes.value, overrides };
+      const r = await post({ id: current.id, ...update });
+      if (!r.ok) { $("pane-error").textContent = (await r.text()) || "Save failed."; return; }
+      Object.assign(current, update);
+      pane.close();
+      render();
     });
-    document.getElementById("csv").onclick = () => {
-      const cols = ["created_at", "name", "email", "phone", "background", "message", "status", "notes"];
+
+    $("csv").onclick = () => {
+      const cols = ["created_at", ...EDITABLE, "message", "status", "notes"];
       // Prefix formula-leading cells with ' so Excel doesn't execute them (CSV injection).
       const esc = (v) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replaceAll('"', '""')}"`; };
-      const csv = [cols.join(","), ...leads.map((l) => cols.map((c) => esc(l[c])).join(","))].join("\n");
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "hsm60-leads.csv" });
-      a.click();
+      const csv = [cols.join(","), ...leads.map(effective).map((l) => cols.map((c) => esc(l[c])).join(","))].join("\n");
+      el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "hsm60-leads.csv" }).click();
     };
+
+    fetch("/api/admin/leads").then((r) => r.json()).then((rows) => { leads = rows; render(); });
   </script>
 </Base>

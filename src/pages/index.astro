@@ -47,10 +47,14 @@ const { motto, hero, stats, mission, why, join } = home;
     <form class="lead" method="post" action="/api/leads">
       <label class="full">Name <input name="name" required maxlength="120" autocomplete="name" /></label>
       <label>Email <input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
-      <label>Phone <input name="phone" type="tel" maxlength="40" autocomplete="tel" /></label>
-      <label class="full">Background
+      <label>Phone <input name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="(904) 555-1212" /></label>
+      <label>Background
         <select name="background"><option value="">Choose one</option>{BACKGROUNDS.map((b) => <option>{b}</option>)}</select>
       </label>
+      <label>When could you start?
+        <input name="available" type="month" placeholder="YYYY-MM" pattern="\d{4}-(0[1-9]|1[0-2])" title="A month like 2027-03" />
+      </label>
+      <p class="full hint">Optional. On active duty? Give the month you expect to separate.</p>
       <label class="full">Anything we should know? <textarea name="message" rows="4" maxlength="2000"></textarea></label>
       <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
       <p class="full privacy">
@@ -61,4 +65,11 @@ const { motto, hero, stats, mission, why, join } = home;
       <div class="full"><button class="btn" type="submit">Send</button></div>
     </form>
   </div></section>
+  <script>
+    import { normalizePhone, formatPhone } from "../lib/lead.js";
+    const phone = document.querySelector('form.lead input[name="phone"]');
+    phone.addEventListener("input", () => phone.setCustomValidity(
+      normalizePhone(phone.value) === null ? "Enter a 10-digit phone number, or start with + for an international one." : ""));
+    phone.addEventListener("blur", () => { if (normalizePhone(phone.value)) phone.value = formatPhone(phone.value); });
+  </script>
 </Base>

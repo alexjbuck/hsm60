@@ -47,7 +47,7 @@ What's in place:
 
 - **In transit:** HTTPS only (HSTS header). **At rest:** D1 is encrypted at rest by Cloudflare.
 - **Access:** only emails on the Cloudflare Access allow-list can reach `/admin` or `/api/admin`. The API re-verifies the Access JWT and fails closed. Access keeps a login audit log.
-- **Minimization:** only name, email, phone, background and an optional message are collected. The form tells people not to send their SSN or DOB.
+- **Minimization:** only name, email, phone, background, an optional start month and an optional message are collected. The form tells people not to send their SSN or DOB.
 - **Notice:** a privacy statement on the form (purpose, voluntary, not shared, 36-month retention).
 - **Retention:** leads older than 36 months are deleted automatically (when `/admin` loads). Single leads can be deleted on request.
 - **No caching:** lead data is served `no-store`, and `/admin` is `noindex`.
@@ -61,4 +61,4 @@ What you must do operationally:
 
 ## Leads
 
-`/admin` lists submissions, lets you set status (`new / contacted / in-process / not-a-fit`) and notes, and exports CSV.
+`/admin` lists submissions in a sortable, paged table. Click a row to open the details pane, where you set status and notes and can correct a submitted value. Corrections are stored as overrides in the `overrides` column; the submitted value is kept and can be restored. CSV export uses the corrected values.
