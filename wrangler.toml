@@ -9,5 +9,5 @@ database_id = "7370a127-c1c0-44fc-bece-c8700b65dead"
 
 [vars]
 # Cloudflare Zero Trust team domain + the Access application's AUD tag (see README).
-ACCESS_TEAM_DOMAIN = "REPLACE.cloudflareaccess.com"
-ACCESS_AUD = "REPLACE_WITH_AUD_TAG"
+ACCESS_TEAM_DOMAIN = "summer-sea-0ea1.cloudflareaccess.com"
+ACCESS_AUD = "408fe98cd9f79cd42cc8145634e7daee3f9440d5a989fece9848e41a6002d67e"
